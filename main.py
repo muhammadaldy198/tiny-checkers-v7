@@ -44,8 +44,8 @@ def sr(B,W,K,t,nc,S,dp,al,be,py):
  cp=M[0]>>14>0
  if dp<=0 and not cp:
   v=S+(3*len(M)if t==0 else-3*len(M));return v if t==0 else-v
- if dp<=3 and py and not cp and(S if t==0 else-S)-90*dp>=be:return(S if t==0 else-S)-90*dp
- if len(M)>1:kl=KL[py];M.sort(key=lambda m:(m!=tm,-(m>>14).bit_count(),m!=kl))
+ if dp<5 and py and not cp and(S if t==0 else-S)-80*dp>=be:return(S if t==0 else-S)-80*dp
+ if len(M)>1:kl=KL[py];M.sort(key=lambda m:(m!=tm,m!=kl))
  bs=-10**9;bm=M[0];a0=al
  for i,m in enumerate(M):
   f=m&127;to=m>>7&127;c=m>>14;fb=1<<f;tb=1<<to;kg=K&fb;cr=not kg and(to>62 if t==0 else to<9);K2=((K^fb^tb)if kg else(K|tb)if cr else K)&~c;q=PK if kg else(PB if t==0 else PW);d=(PK[to]if cr else q[to])-q[f];cc=c
@@ -54,13 +54,14 @@ def sr(B,W,K,t,nc,S,dp,al,be,py):
   if py>3 and not c and(B2|(t^1)<<1,W2,K2)in RP:v=0
   elif i==0:v=-sr(B2,W2,K2,t^1,0 if c else nc+1,S2,dp-1,-be,-al,py+1)
   else:
-   r=1 if dp>=3 and i>=3 and not c else 0;v=-sr(B2,W2,K2,t^1,0 if c else nc+1,S2,dp-1-r,-al-1,-al,py+1)
+   r=1+(i>6)if dp>2 and i>1 and not c else 0;v=-sr(B2,W2,K2,t^1,0 if c else nc+1,S2,dp-1-r,-al-1,-al,py+1)
    if v>al and(r or v<be):v=-sr(B2,W2,K2,t^1,0 if c else nc+1,S2,dp-1,-be,-al,py+1)
   if v>bs:bs,bm=v,m
   if v>al:al=v
   if al>=be:
    if not c:KL[py]=m
    break
+ if len(TT)>600000:TT.clear()
  TT[ky]=(dp,0 if a0<bs<be else(-1 if bs<=a0 else 1),bs,bm);return bs
 def pt(m,K,t):
  f,to,c=m&127,m>>7&127,m>>14
@@ -82,7 +83,7 @@ def ch(pos,legal,rt):
   if cc.isupper():K|=b
  t=0 if ps[1]=='b'else 1;nc=int(ps[2]);RP.add((B|t<<1,W,K));M=gen(B,W,K,t);nm={m:''.join('abcdefgh'[p%9]+str(p//9+1)for p in pt(m,K,t))for m in M};M=[m for m in M if nm[m]in legal]or M
  if len(M)==1:return nm[M[0]]
- LM[0]=max(3000,min(45000,int((11000000-SP[0])//((25-GN[0])*30)*(0.5+rt/2000)*(1.5 if(B|W).bit_count()<=8 else 1))));ND[0]=0;bs=M[0]
+ LM[0]=max(3000,min(45000,int((11e6-SP[0])//((25-GN[0])*30)*(.5+rt/2e3)*(1.5 if(B|W).bit_count()<9 else 1))));ND[0]=0;bs=M[0]
  for dp in range(1,42):
   try:vl=sr(B,W,K,t,nc,S,dp,-10**9,10**9,0);bs=TT[(B|t<<1,W,K)][3]
   except Exception:break
@@ -92,4 +93,4 @@ ps=lambda p,b:json.load(U.urlopen(U.Request(E+p,data=json.dumps(b).encode(),head
 while True:
  g=ps('/game',{});RP=set()
  if g['status']=='done':break
- while g['status']=='your_move':GN[0]=g['game'];g=ps('/move',{'game':g['game'],'move':ch(g['position'],set(g['legal_moves']),g['opponent_rating'])})
+ while g['status']!='over':GN[0]=g['game'];g=ps('/move',{'game':g['game'],'move':ch(g['position'],set(g['legal_moves']),g['opponent_rating'])})
